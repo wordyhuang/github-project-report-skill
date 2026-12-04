@@ -2,7 +2,7 @@
 
 把一个 GitHub 仓库整理成可读的项目报告：`SKILL.md` 定义报告怎么写，`github_report.py` 负责把写报告需要的材料抓下来。
 
-报告固定六部分：项目是什么、解决什么问题、解决思路、具体办法、如何使用、其他说明。所有判断要求能回到仓库原文，引用逐字保留并标注出处。
+报告固定七部分：项目是什么、解决什么问题、解决思路、具体办法、如何使用、项目口碑如何、其他说明。所有判断要求能回到仓库原文，引用逐字保留并标注出处。
 
 ## 交给 AI 助手
 
@@ -14,7 +14,7 @@ https://gitee.com/wordy_huang/github-project-report-skill.git
 
 步骤：
 1. 把仓库克隆到你的 skills 目录，目录名用 github-project-report。
-2. 读取 github-project-report/SKILL.md，按里面的六部分结构、三档采集深度和引用规则执行。
+2. 读取 github-project-report/SKILL.md，按里面的七部分结构、三档采集深度和引用规则执行。
 3. 先问我选 lite、standard 还是 full，再运行 github_report.py 采集。
 4. 按 SKILL.md 输出报告，最后逐项执行自检清单。
 ```
@@ -24,8 +24,8 @@ https://gitee.com/wordy_huang/github-project-report-skill.git
 | 文档信息 | |
 | --- | --- |
 | 创建时间 | 2026-12-04 17:40:28 |
-| 最后修改 | 2026-12-04 17:42:27 |
-| 版本 | V1.0 |
+| 最后修改 | 2026-12-04 23:07:22 |
+| 版本 | V1.1 |
 | 适用对象 | 需要快速评估或上手一个开源项目的开发者 |
 | 核心目标 | 采集仓库材料，并按统一结构写出有出处的项目报告 |
 
@@ -33,7 +33,7 @@ https://gitee.com/wordy_huang/github-project-report-skill.git
 
 | 文件 | 作用 |
 | --- | --- |
-| `SKILL.md` | 报告规范：六部分结构、三档采集深度、原文引用规则、写作规范、生成流程与自检清单 |
+| `SKILL.md` | 报告规范：七部分结构、三档采集深度、项目口碑判断口径、原文引用规则、教育者视角写作规范、生成流程与自检清单 |
 | `github_report.py` | 采集脚本：调用 GitHub API 获取仓库数据，产出 JSON 与 Markdown 汇总 |
 
 两者可以分开用。只跑脚本能得到原始材料；把 `SKILL.md` 交给支持 Skill 的 AI 助手，由它依据材料撰写报告。
@@ -68,8 +68,8 @@ requests-report/
 | 档位 | 采集内容 | 需要 Token | 适用场景 |
 | --- | --- | --- | --- |
 | `lite`（默认） | 仓库元数据、README、外部链接 | 否 | 先判断项目是什么 |
-| `standard` | 加关键配置文件、`docs/`、目录结构、示例目录清单、源码入口与核心模块 | 否，有 Token 可提高限额 | 写完整六部分 |
-| `full` | 加未关闭 Issue 前 10 条、最近 5 个 Release | 是 | 需要维护状态与版本变化 |
+| `standard` | 加关键配置文件、`docs/`、目录结构、示例目录清单、源码入口与核心模块 | 否，有 Token 可提高限额 | 写完整报告 |
+| `full` | 加未关闭 Issue 前 10 条（含正文）、最近关闭 Issue 前 10 条（含正文）、最近 5 个 Release | 是 | 需要维护状态、用户口碑与版本变化 |
 
 同一输出目录上提高档位重跑即可升级，已采集的内容走缓存，不会重复请求。`full` 未提供 Token 时自动降级为 `standard`，并在输出中给出警告。
 
@@ -118,7 +118,7 @@ python github_report.py https://github.com/owner/repo --depth full --token ghp_x
 
 ## 配合 AI 使用
 
-把 `SKILL.md` 放入助手的 skills 目录，或直接让助手读取该文件，然后给出仓库链接。助手会先确认采集深度，再运行脚本、整理证据、按六部分撰写。
+把 `SKILL.md` 放入助手的 skills 目录，或直接让助手读取该文件，然后给出仓库链接。助手会先确认采集深度，再运行脚本、整理证据、按七部分撰写。
 
 报告输出为 Markdown 或 HTML。HTML 版式由 `md2htmlSkill` 转换，正文规则以 `SKILL.md` 为准。
 

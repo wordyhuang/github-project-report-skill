@@ -38,14 +38,15 @@ python github_report.py <github_url> [--depth <shallow|medium|deep>] [--token <g
 
 ## Output Structure
 
-The report contains the following six sections:
+The report contains the following seven sections:
 
 1. **What the Project Is** - Project introduction and basic description
 2. **Problems Solved by the Project** - Problems and pain points addressed
 3. **Project's Solution Approach** - Overall solution strategy
 4. **Specific Methods to Solve These Problems** - Concrete implementation methods and features
 5. **How Users Should Use It** - User guide and examples
-6. **Other Necessary Notes** - Precautions and other supplementary information
+6. **User Feedback and Reputation** - Bugs, installation issues, and fixes reported in Issues and Releases
+7. **Other Necessary Notes** - Precautions and other supplementary information
 
 The report will quote the repository's original text paragraph by paragraph and cite the source.
 

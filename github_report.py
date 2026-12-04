@@ -87,11 +87,13 @@ BINARY_EXTS = {
 
 # Issue 与 Release 只在 full 档且提供 token 时采集，避免无 token 触发限流
 ISSUE_LIMIT = 10
+CLOSED_ISSUE_LIMIT = 10
+ISSUE_BODY_MAX_CHARS = 1200
 RELEASE_LIMIT = 5
 
-# 采集深度：lite 只读元数据与 README；standard 为无 Token 条件下的最大范围；full 额外取 Issue 与 Release
+# 采集深度：lite 只读元数据与 README；standard 为无 Token 条件下的最大范围；full 额外取未关闭 Issue、已关闭 Issue 与 Release
 DEPTH_CHOICES = ["lite", "standard", "full"]
-DEPTH_STEPS = {"lite": 2, "standard": 7, "full": 9}
+DEPTH_STEPS = {"lite": 2, "standard": 7, "full": 10}
 
 GITHUB_API_BASE = "https://api.github.com/repos"
 GITHUB_RAW_BASE = "https://raw.githubusercontent.com"
@@ -129,10 +131,14 @@ _I18N = {
         "step_source": "  [{idx}/{total}] 获取源码入口与核心模块...",
         "found_source": "      ✓ 找到 {count} 个源码文件: {files}",
         "no_source": "      ✗ 未找到源码文件",
-        "step_issues": "  [{idx}/{total}] 获取未关闭 Issue 摘要...",
+        "step_issues": "  [{idx}/{total}] 获取未关闭 Issue 摘要与正文...",
         "found_issues": "      ✓ 未关闭 issue 约 {count}{capped} 条，记录前 {items} 条",
         "skip_issues": "      跳过 Issue 采集（未提供 token）",
         "no_issues": "      ✗ 未找到未关闭 Issue",
+        "step_closed_issues": "  [{idx}/{total}] 获取最近关闭 Issue 摘要与正文...",
+        "found_closed_issues": "      ✓ 最近关闭 issue {count} 条，记录修复线索",
+        "skip_closed_issues": "      跳过已关闭 Issue 采集（未提供 token）",
+        "no_closed_issues": "      ✗ 未找到已关闭 Issue",
         "step_releases": "  [{idx}/{total}] 获取最近 Release...",
         "found_releases": "      ✓ 记录最近 {count} 个 Release",
         "skip_releases": "      跳过 Release 采集（未提供 token）",
@@ -140,9 +146,9 @@ _I18N = {
         "saved_json": "[✓] JSON 数据: {path}",
         "saved_md": "[✓] Markdown 汇总: {path}",
         "done": "[✓] 信息收集完成。数据保存在: {dir}/",
-        "hint_html": "    格式偏好: HTML。按六部分撰写报告：项目是什么 / 解决什么问题 / 解决思路 / 具体办法 / 使用实例 / 其他说明。",
-        "hint_md": "    格式偏好: Markdown。按六部分撰写报告：项目是什么 / 解决什么问题 / 解决思路 / 具体办法 / 使用实例 / 其他说明。",
-        "hint_default": "    接下来按六部分结构撰写报告：项目是什么 / 解决什么问题 / 解决思路 / 具体办法 / 使用实例 / 其他说明。",
+        "hint_html": "    格式偏好: HTML。按七部分撰写报告：项目是什么 / 解决什么问题 / 解决思路 / 具体办法 / 使用实例 / 项目口碑如何 / 其他说明。",
+        "hint_md": "    格式偏好: Markdown。按七部分撰写报告：项目是什么 / 解决什么问题 / 解决思路 / 具体办法 / 使用实例 / 项目口碑如何 / 其他说明。",
+        "hint_default": "    接下来按七部分结构撰写报告：项目是什么 / 解决什么问题 / 解决思路 / 具体办法 / 使用实例 / 项目口碑如何 / 其他说明。",
         "dir_label": "目录",
         "file_label": "文件",
         "summary_title": "信息收集汇总",
@@ -156,7 +162,8 @@ _I18N = {
         "section_docs": "docs/ 文档",
         "section_examples": "示例目录",
         "section_source": "源码入口与核心模块",
-        "section_issues": "未关闭 Issue（前 10 条）",
+        "section_issues": "未关闭 Issue（前 10 条，含正文摘要）",
+        "section_closed_issues": "最近关闭 Issue（前 10 条，含正文摘要）",
         "section_releases": "最近 Release",
         "section_links": "外部链接",
         "issue_open_count": "未关闭 issue 约 {count}{capped} 条（最多统计 100 条）",
@@ -166,18 +173,18 @@ _I18N = {
         "section_dir": "目录结构",
         "depth_lite": "简略：仅元数据与 README 等介绍文件",
         "depth_standard": "标准：无 Token 条件下能取到的最大范围",
-        "depth_full": "完整：Token 参与，含 Issue 与 Release",
+        "depth_full": "完整：Token 参与，含未关闭 Issue、已关闭 Issue 与 Release",
         "depth_label": "深度",
         "summary_depth": "采集深度",
         "full_needs_token": "完整模式需要 Token（--token 或环境变量 GITHUB_TOKEN），已降级为标准模式。",
         "depth_hint_lite": "    当前为简略模式。如需更多内容，可改用 --depth standard 或 --depth full。",
-        "depth_hint_standard": "    当前为标准模式。如需 Issue 与 Release，可改用 --depth full 并提供 Token。",
+        "depth_hint_standard": "    当前为标准模式。如需未关闭 Issue、已关闭 Issue 与 Release，可改用 --depth full 并提供 Token。",
         "section_upgrade": "如何提升输出内容",
         "upgrade_state_lite": "当前为简略档，只采集了仓库元数据与 README。",
-        "upgrade_state_standard": "当前为标准档，已采集配置、docs/、目录、示例与源码，未采集 Issue 与 Release。",
+        "upgrade_state_standard": "当前为标准档，已采集配置、docs/、目录、示例与源码，未采集未关闭 Issue、已关闭 Issue 与 Release。",
         "upgrade_state_full": "当前为完整档，已是最高深度。",
         "upgrade_cmd_standard": "- 升级到标准档（增加关键配置、docs/、目录结构、示例目录、源码入口）：`python github_report.py {url} --depth standard -o {out}`",
-        "upgrade_cmd_full": "- 升级到完整档（增加未关闭 Issue 与 Release，需要 Token）：`python github_report.py {url} --depth full --token <token> -o {out}`",
+        "upgrade_cmd_full": "- 升级到完整档（增加未关闭 Issue、已关闭 Issue 与 Release，需要 Token）：`python github_report.py {url} --depth full --token <token> -o {out}`",
         "upgrade_cache_note": "- 对同一输出目录重跑即可，已采集内容会命中缓存；要强制拉取最新数据，加 `--no-cache`。",
     },
     "en": {
@@ -205,10 +212,14 @@ _I18N = {
         "step_source": "  [{idx}/{total}] Fetching source entry and core modules...",
         "found_source": "      ✓ Found {count} source files: {files}",
         "no_source": "      ✗ No source files found",
-        "step_issues": "  [{idx}/{total}] Fetching open issue summary...",
+        "step_issues": "  [{idx}/{total}] Fetching open issue summaries and bodies...",
         "found_issues": "      ✓ About {count}{capped} open issues, recorded first {items}",
         "skip_issues": "      Skipping issue collection (no token provided)",
         "no_issues": "      ✗ No open issues found",
+        "step_closed_issues": "  [{idx}/{total}] Fetching recently closed issue summaries and bodies...",
+        "found_closed_issues": "      ✓ Recorded {count} recently closed issues",
+        "skip_closed_issues": "      Skipping closed issue collection (no token provided)",
+        "no_closed_issues": "      ✗ No closed issues found",
         "step_releases": "  [{idx}/{total}] Fetching recent releases...",
         "found_releases": "      ✓ Recorded latest {count} releases",
         "skip_releases": "      Skipping release collection (no token provided)",
@@ -216,9 +227,9 @@ _I18N = {
         "saved_json": "[✓] JSON data: {path}",
         "saved_md": "[✓] Markdown summary: {path}",
         "done": "[✓] Collection complete. Data saved to: {dir}/",
-        "hint_html": "    Format preference: HTML. Write the report in six parts: what it is / what problem it solves / approach / concrete methods / usage examples / other notes.",
-        "hint_md": "    Format preference: Markdown. Write the report in six parts: what it is / what problem it solves / approach / concrete methods / usage examples / other notes.",
-        "hint_default": "    Next, write the report in six parts: what it is / what problem it solves / approach / concrete methods / usage examples / other notes.",
+        "hint_html": "    Format preference: HTML. Write the report in seven parts: what it is / what problem it solves / approach / concrete methods / usage examples / user feedback / other notes.",
+        "hint_md": "    Format preference: Markdown. Write the report in seven parts: what it is / what problem it solves / approach / concrete methods / usage examples / user feedback / other notes.",
+        "hint_default": "    Next, write the report in seven parts: what it is / what problem it solves / approach / concrete methods / usage examples / user feedback / other notes.",
         "dir_label": "DIR",
         "file_label": "FILE",
         "summary_title": "Information Collection Summary",
@@ -232,7 +243,8 @@ _I18N = {
         "section_docs": "docs/ Documents",
         "section_examples": "Example Directories",
         "section_source": "Source Entry and Core Modules",
-        "section_issues": "Open Issues (Top 10)",
+        "section_issues": "Open Issues (Top 10, with body excerpts)",
+        "section_closed_issues": "Recently Closed Issues (Top 10, with body excerpts)",
         "section_releases": "Recent Releases",
         "section_links": "External Links",
         "issue_open_count": "About {count}{capped} open issues (counts up to 100)",
@@ -242,18 +254,18 @@ _I18N = {
         "section_dir": "Directory Structure",
         "depth_lite": "Lite: metadata and README only",
         "depth_standard": "Standard: maximum content available without a token",
-        "depth_full": "Full: token-enabled, includes issues and releases",
+        "depth_full": "Full: token-enabled, includes open issues, closed issues and releases",
         "depth_label": "Depth",
         "summary_depth": "Collection Depth",
         "full_needs_token": "Full mode requires a token (--token or GITHUB_TOKEN). Downgraded to standard mode.",
         "depth_hint_lite": "    Lite mode. Use --depth standard or --depth full for more content.",
-        "depth_hint_standard": "    Standard mode. Use --depth full with a token for issues and releases.",
+        "depth_hint_standard": "    Standard mode. Use --depth full with a token for open issues, closed issues and releases.",
         "section_upgrade": "How to Get More Content",
         "upgrade_state_lite": "This is the lite level: metadata and README only.",
-        "upgrade_state_standard": "This is the standard level: configs, docs/, directory, examples and source are included; issues and releases are not.",
+        "upgrade_state_standard": "This is the standard level: configs, docs/, directory, examples and source are included; open issues, closed issues and releases are not.",
         "upgrade_state_full": "This is the full level, the maximum depth.",
         "upgrade_cmd_standard": "- Upgrade to standard (adds key configs, docs/, directory structure, examples, source entry points): `python github_report.py {url} --depth standard -o {out}`",
-        "upgrade_cmd_full": "- Upgrade to full (adds open issues and releases; requires a token): `python github_report.py {url} --depth full --token <token> -o {out}`",
+        "upgrade_cmd_full": "- Upgrade to full (adds open issues, closed issues and releases; requires a token): `python github_report.py {url} --depth full --token <token> -o {out}`",
         "upgrade_cache_note": "- Re-run against the same output directory; cached files are reused. Add `--no-cache` to force fresh data.",
     },
 }
@@ -680,8 +692,24 @@ def fetch_source_files(owner: str, repo: str, branch: str, key_files: dict[str, 
     return results
 
 
+def _summarize_issue(issue: dict[str, Any]) -> dict[str, Any]:
+    """把 issue 压成报告可引用的字段，正文折叠空白后截断。"""
+    body = re.sub(r"\s+", " ", issue.get("body") or "").strip()
+    if len(body) > ISSUE_BODY_MAX_CHARS:
+        body = body[:ISSUE_BODY_MAX_CHARS] + "…"
+    return {
+        "title": issue.get("title"),
+        "body": body,
+        "comments": issue.get("comments"),
+        "labels": [label.get("name") for label in issue.get("labels", [])],
+        "created_at": issue.get("created_at"),
+        "closed_at": issue.get("closed_at"),
+        "html_url": issue.get("html_url"),
+    }
+
+
 def fetch_issues(owner: str, repo: str, token: str | None, use_cache: bool, logger: Logger) -> dict[str, Any] | None:
-    """获取未关闭 issue 数量与前 10 条标题，仅在提供 token 时调用。"""
+    """获取未关闭 issue 数量、前 10 条标题与正文摘要，仅在提供 token 时调用。"""
     if not token:
         return None
 
@@ -691,17 +719,23 @@ def fetch_issues(owner: str, repo: str, token: str | None, use_cache: bool, logg
         return None
 
     issues = [i for i in data if not i.get("pull_request")]
-    items = [
-        {
-            "title": issue.get("title"),
-            "comments": issue.get("comments"),
-            "labels": [label.get("name") for label in issue.get("labels", [])],
-            "created_at": issue.get("created_at"),
-            "html_url": issue.get("html_url"),
-        }
-        for issue in issues[:ISSUE_LIMIT]
-    ]
+    items = [_summarize_issue(issue) for issue in issues[:ISSUE_LIMIT]]
     return {"open_count": len(issues), "capped": len(data) >= 100, "items": items}
+
+
+def fetch_closed_issues(owner: str, repo: str, token: str | None, use_cache: bool, logger: Logger) -> dict[str, Any] | None:
+    """获取最近关闭的 issue，用于判断哪些问题已修、哪些只是关闭，仅在提供 token 时调用。"""
+    if not token:
+        return None
+
+    url = f"{GITHUB_API_BASE}/{owner}/{repo}/issues?state=closed&per_page=100&sort=updated&direction=desc"
+    data = fetch_json(url, token=token, use_cache=use_cache, logger=logger)
+    if not isinstance(data, list):
+        return None
+
+    issues = [i for i in data if not i.get("pull_request")]
+    items = [_summarize_issue(issue) for issue in issues[:CLOSED_ISSUE_LIMIT]]
+    return {"closed_count": len(data), "items": items}
 
 
 def fetch_releases(owner: str, repo: str, token: str | None, use_cache: bool, logger: Logger) -> list[dict[str, Any]] | None:
@@ -840,6 +874,7 @@ def save_collected_data(
     examples: dict[str, list[str]],
     source_files: dict[str, str],
     issues: dict[str, Any] | None,
+    closed_issues: dict[str, Any] | None,
     releases: list[dict[str, Any]] | None,
     external_links: list[dict[str, str]],
     directory: list[dict[str, Any]],
@@ -865,6 +900,7 @@ def save_collected_data(
         "examples": examples,
         "source_files": source_files,
         "issues": issues,
+        "closed_issues": closed_issues,
         "releases": releases,
         "external_links": external_links,
         "directory": directory,
@@ -940,6 +976,19 @@ def save_collected_data(
             labels = ", ".join(item.get("labels") or [])
             suffix = f" | {labels}" if labels else ""
             lines.append(f"- [{item.get('title')}]({item.get('html_url')}) | {_T('issue_comments', lang, count=item.get('comments') or 0)}{suffix}")
+            if item.get("body"):
+                lines.append(f"  > {item['body']}")
+        lines.append("")
+
+    if closed_issues:
+        lines.append(f"## {_T('section_closed_issues', lang)}")
+        lines.append("")
+        for item in closed_issues.get("items", []):
+            labels = ", ".join(item.get("labels") or [])
+            suffix = f" | {labels}" if labels else ""
+            lines.append(f"- [{item.get('title')}]({item.get('html_url')}) | {_T('issue_comments', lang, count=item.get('comments') or 0)} | closed_at: {item.get('closed_at')}{suffix}")
+            if item.get("body"):
+                lines.append(f"  > {item['body']}")
         lines.append("")
 
     if releases:
@@ -1026,7 +1075,7 @@ def main() -> int:
     parser.add_argument("--max-readme-chapters", type=int, default=20, help="README 保留的最大章节数（默认 20）")
     parser.add_argument("--format", "-f", choices=["html", "md", "json"], default="html", help="输出格式偏好（默认 html，记录到元数据中供后续撰写报告使用）")
     parser.add_argument("--language", "-l", choices=["zh", "en"], default="zh", help="输出语言（默认 zh，可选 zh/en）")
-    parser.add_argument("--depth", "-d", choices=DEPTH_CHOICES, default="lite", help="采集深度：lite 仅元数据与 README（默认）；standard 无 Token 条件下最大范围；full 需 Token，含 Issue 与 Release")
+    parser.add_argument("--depth", "-d", choices=DEPTH_CHOICES, default="lite", help="采集深度：lite 仅元数据与 README（默认）；standard 无 Token 条件下最大范围；full 需 Token，含未关闭 Issue、已关闭 Issue 与 Release")
     args = parser.parse_args()
 
     logger = Logger(verbose=args.verbose, quiet=args.quiet, lang=args.language)
@@ -1070,6 +1119,7 @@ def main() -> int:
     examples: dict[str, list[str]] = {}
     source_files: dict[str, str] = {}
     issues: dict[str, Any] | None = None
+    closed_issues: dict[str, Any] | None = None
     releases: list[dict[str, Any]] | None = None
     directory: list[dict[str, Any]] = []
 
@@ -1123,8 +1173,16 @@ def main() -> int:
         else:
             logger.warn(_T("no_issues", lang))
 
-        # 9. 最近 Release
-        logger.info(_T("step_releases", lang, idx=9, total=total_steps))
+        # 9. 最近关闭 Issue 摘要
+        logger.info(_T("step_closed_issues", lang, idx=9, total=total_steps))
+        closed_issues = fetch_closed_issues(owner, repo, token, use_cache, logger)
+        if closed_issues:
+            logger.info(_T("found_closed_issues", lang, count=len(closed_issues.get("items", []))))
+        else:
+            logger.warn(_T("no_closed_issues", lang))
+
+        # 10. 最近 Release
+        logger.info(_T("step_releases", lang, idx=10, total=total_steps))
         releases = fetch_releases(owner, repo, token, use_cache, logger)
         if releases:
             logger.info(_T("found_releases", lang, count=len(releases)))
@@ -1138,7 +1196,7 @@ def main() -> int:
     save_collected_data(
         output_dir, owner, repo, metadata, readme,
         key_files, docs_files, examples, source_files,
-        issues, releases, external_links, directory,
+        issues, closed_issues, releases, external_links, directory,
         depth, args.max_readme_chapters, args.format, lang, logger,
     )
 
