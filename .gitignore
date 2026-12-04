@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# 临时产物与运行输出
+temp/
+log/
+output/
+.screenshots/
+
+# 本地配置与密钥
+.env
+.env.*
+*.local
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
